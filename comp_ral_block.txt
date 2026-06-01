@@ -1,0 +1,89 @@
+//*******************************************************************************
+
+//  comp_ral_block.sv
+
+//*******************************************************************************
+//`include "uvm_macros.svh"
+//import uvm_pkg::*;
+class comp_ral_block extends uvm_reg_block;
+
+`uvm_object_utils(comp_ral_block)
+
+rand cntrl_reg cntrl_reg_inst;
+
+rand data_in_reg data_in_reg_inst;
+
+rand data_out_reg data_out_reg_inst;
+
+//uvm_reg_map bus_map;
+
+
+
+function new(string name = "comp_ral_block");
+
+	super.new(name, UVM_NO_COVERAGE);
+
+endfunction: new
+
+virtual function void build();
+
+  //bus_map = create_map("bus_map",0,4,UVM_LITTLE_ENDIAN); //instance, off_set,size in bytes, LSB in first consecutive address
+
+  default_map = create_map("",0,4,UVM_LITTLE_ENDIAN,1);  //instance, off_set, size in bytes, LSB in first consecutive address
+
+    //default_map = bus_map;
+
+cntrl_reg_inst = cntrl_reg::type_id::create("cntrl_reg_inst");
+
+ cntrl_reg_inst.build();
+
+ cntrl_reg_inst.configure(this);
+
+ cntrl_reg_inst.add_hdl_path_slice("cntrl_reg",0,32);  //reg name in design, start bit and end bit
+
+    this.default_map.add_reg(cntrl_reg_inst,'h0, "RW");  //reg instance, off_set, access type
+
+
+
+    data_in_reg_inst = data_in_reg::type_id::create("data_in_reg_inst");
+
+    data_in_reg_inst.build();
+
+    data_in_reg_inst.configure(this);
+
+    data_in_reg_inst.add_hdl_path_slice("data_in_reg", 0, 32);
+
+    this.default_map.add_reg(data_in_reg_inst, 'h4, "RW");
+
+
+
+    data_out_reg_inst = data_out_reg::type_id::create("data_out_reg_inst");
+
+    data_out_reg_inst.build();
+
+    data_out_reg_inst.configure(this);
+
+    data_out_reg_inst.add_hdl_path_slice("data_out_reg", 0, 32);
+
+    this.default_map.add_reg(data_out_reg_inst, 'h8, "RW");
+
+
+
+    //bus_map.set_auto_predict(0);
+
+    //lock_model();
+
+
+
+
+
+endfunction: build
+
+
+
+
+
+endclass: comp_ral_block
+
+
+

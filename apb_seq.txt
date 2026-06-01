@@ -1,0 +1,69 @@
+/*class my_apb_seq extends uvm_sequence #(apb_seq_item);
+
+    apb_seq_item req;
+`uvm_object_utils(my_apb_seq)
+    function new(string name="my_apb_seq");
+        super.new(name);
+    endfunction
+
+    task body();
+        req = apb_seq_item::type_id::create("req");
+    	start_item(req);
+	req.randomize();
+	req.op=writed;
+	finish_item(req);
+    endtask
+endclass*/
+
+/*
+class my_apb_seq extends uvm_sequence#(apb_seq_item);
+ `uvm_object_utils(my_apb_seq)
+apb_seq_item tx;
+
+  function new(string name ="my_apb_seq");
+ super.new(name);
+ endfunction
+
+
+ virtual task body();
+ //repeat(15)
+ //begin
+tx = apb_seq_item::type_id::create("tx");
+   start_item(tx);
+   tx.randomize();
+   tx.op = readd;
+   finish_item(tx);
+// end
+ endtask
+endclass*/
+
+class my_apb_seq extends uvm_sequence#(apb_seq_item); //////read after write
+
+ `uvm_object_utils(my_apb_seq)
+ apb_seq_item tx;
+
+ function new(string name = "my_apb_seq");
+ super.new(name);
+ endfunction
+
+
+
+ virtual task body();
+
+// repeat(15)
+// begin
+
+  tx = apb_seq_item::type_id::create("tx");
+   start_item(tx);
+   tx.randomize;
+ tx.op = writed;
+   finish_item(tx);
+   start_item(tx);
+   tx.randomize();
+ tx.op = readd;
+   finish_item(tx);
+
+ //end
+
+ endtask
+endclass

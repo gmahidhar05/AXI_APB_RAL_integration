@@ -1,0 +1,47 @@
+//*******************************************************************************
+
+//  cntrl_reg.sv
+
+//*******************************************************************************
+//`include "uvm_macros.svh"
+//import uvm_pkg::*
+
+class cntrl_reg extends uvm_reg;
+
+`uvm_object_utils(cntrl_reg)
+
+//rand uvm_reg_field rsvd;
+
+//rand uvm_reg_field status_en;
+//rand uvm_reg_field data_in_en;
+//rand uvm_reg_field data_out_en;
+
+rand uvm_reg_field addr_en;
+
+function new(string name = "cntrl_reg");
+
+  super.new(name,32,UVM_NO_COVERAGE);
+
+endfunction: new
+
+virtual function void build();
+
+ //rsvd = uvm_reg_field::type_id::create("rsvd")
+  //status_en = uvm_reg_field::type_id::create::("status_en");
+  //status_in_en = uvm_reg_field::type_id::create::("data_in_en");
+  //status_out_en = uvm_reg_field::type_id::create::("data_out_en");
+
+  addr_en = uvm_reg_field::type_id::create("addr_en");
+  //rsvd.configure(this,27,0,"RO",0,1'b0,1,1,0);
+  //status_en.configure(this,1,28,"RW",0,1'b0,1,1,0);
+  //data_in_en.configure(this,2,29,"RW",0,1'b1,1,1,0);
+  //data_out_en.configure(this,1,31,"RW",0,1'b1,1,1,0);
+
+
+  addr_en.configure(this,32,0,"RW",0,1'b1,1,1,0);
+
+endfunction: build
+
+
+
+endclass: cntrl_reg

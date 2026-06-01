@@ -1,0 +1,67 @@
+class axi_env extends uvm_env;
+
+  `uvm_component_utils(axi_env)
+   
+///
+apb_agent agnt_apb;
+ comp_ral_model ral_modl_h;
+ral_adapter   adap_h;
+///
+  axi_Agent  agent;
+
+apb_config apb_cfg;
+axi_config axi_cfg;
+
+
+  function new(string name = "axi_env", uvm_component parent=null);
+
+    super.new(name, parent);
+
+  endfunction 
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+if(!uvm_config_db#(apb_config)::get(this,"","CFG",apb_cfg))
+ 	`uvm_fatal("env build_phase apb  config","not present");
+ if(!uvm_config_db#(axi_config)::get(this,"","CFG",axi_cfg))
+ 	`uvm_fatal("env build_phase axi config","not present");
+
+  if(axi_cfg.is_active==UVM_ACTIVE)
+  begin
+      agent = axi_Agent::type_id::create("agent", this);
+  end
+  ///
+  if(apb_cfg.is_active==UVM_ACTIVE)
+   begin
+
+  	agnt_apb=apb_agent::type_id::create("agnt_apb",this);
+ 
+	ral_modl_h=comp_ral_model::type_id::create("ral_modl_h",this);
+   	adap_h=ral_adapter::type_id::create("adap_h",this);
+
+    ral_modl_h.build();
+    ral_modl_h.reset();
+    ral_modl_h.lock_model();
+    ral_modl_h.print();
+
+    uvm_config_db#(comp_ral_model)::set(uvm_root::get(),"","ral_modl_h",ral_modl_h);
+`uvm_info(get_type_name(),$sformatf("ral_model_signals set in axi_env addr_en=%0h",ral_modl_h.mod_regmodel.cntrl_reg_inst.addr_en.get()),UVM_NONE);
+end
+///
+  endfunction : build_phase
+
+  function void connect_phase(uvm_phase phase);
+    $display("Inside env connect phase");
+   // agent_m.mon.mon2sb_port.connect(scoreboard.mon2sb_export_mon);
+    //agent_m.drv.drv2sb_port.connect(scoreboard.drv2sb_export_drv);
+///
+if(apb_cfg.is_active==UVM_ACTIVE)
+   begin
+
+   ral_modl_h.default_map.set_sequencer(.sequencer(agnt_apb.sqr),.adapter(adap_h));
+  // agnt_apb.mon.item_collected_port.connect()
+  end
+///
+  endfunction 
+
+  endclass

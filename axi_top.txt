@@ -1,0 +1,105 @@
+//`timescale 1ns/1ns;
+
+module top;
+
+   reg aclk,aresetn;
+
+    initial begin
+	   aclk = 1'b1;
+	   forever #5ns aclk = ~aclk;
+   end
+
+
+   initial begin
+	aresetn = 0; // active low reset
+	repeat(10) begin
+        	@(posedge aclk);
+	end
+		aresetn = 1;
+   end
+
+
+   //physical interface declared
+
+  axi_if axi_if_inst(aclk,aresetn);
+
+///
+  apb_if intf_apb();
+  assign intf_apb.pclk=aclk;
+  assign intf_apb.presetn=aresetn;
+
+comp_design ral_mod (.pclk(aclk),.presetn(areset),.paddr(intf_apb.paddr),.pwdata(intf_apb.pwdata),.psel(intf_apb.psel),.penable(intf_apb.penable),.pwrite(intf_apb.pwrite),.prdata(intf_apb.prdata));
+
+///
+
+   
+   //Declared design as well connected design ports with interface ports
+
+  axi_slave axi_slave_inst(
+	  aclk,
+	  aresetn,
+  axi_if_inst.awid,
+  axi_if_inst.awaddr,
+  axi_if_inst.awlen,
+  axi_if_inst.awsize,
+  axi_if_inst.awburst,
+  axi_if_inst.awlock,
+  axi_if_inst.awcache,
+  axi_if_inst.awprot,
+  axi_if_inst.awvalid,
+  axi_if_inst.awready,
+  axi_if_inst.wid,
+  axi_if_inst.wdata,
+  axi_if_inst.wstrb,
+  axi_if_inst.wlast,
+  axi_if_inst.wvalid,
+  axi_if_inst.wready,
+
+
+  axi_if_inst.bid,
+  axi_if_inst.bresp,
+  axi_if_inst.bvalid,
+  axi_if_inst.bready,
+  axi_if_inst.arid,
+  axi_if_inst.araddr,
+  axi_if_inst.arlen,
+  axi_if_inst.arsize,
+  axi_if_inst.arburst,
+  axi_if_inst.arlock,
+  axi_if_inst.arcache,
+  axi_if_inst.arprot,
+  axi_if_inst.arvalid,
+  axi_if_inst.arready,
+
+  axi_if_inst.rid,
+  axi_if_inst.rdata,
+  axi_if_inst.rlast,
+  axi_if_inst.rvalid,
+  axi_if_inst.rready,
+  axi_if_inst.rresp
+  );
+
+
+  //physcial interface to virtual interaface
+/*
+  initial begin
+       axi_config::vif = axi_if_inst;
+  end
+*/
+
+
+initial
+  begin
+
+  ///
+    uvm_config_db#(virtual apb_if)::set(null,"","intf",intf_apb);
+///
+
+	uvm_config_db#(virtual axi_if)::set(null,"","vif",axi_if_inst);
+//        run_test("apb_test");
+//	run_test("axi_test");
+        run_test("ral_modl_test");
+	#3000 $finish;
+  end
+
+endmodule

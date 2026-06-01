@@ -1,0 +1,43 @@
+//*******************************************************************************
+
+//  ral_adapter.sv
+
+//*******************************************************************************
+
+class ral_adapter extends uvm_reg_adapter;
+
+`uvm_object_utils(ral_adapter)
+
+function new(string name = "ral_adapter");
+
+	super.new(name);
+
+endfunction: new
+
+virtual function uvm_sequence_item reg2bus(const ref uvm_reg_bus_op rw);
+
+  apb_seq_item apb_reg2bus_txn = apb_seq_item::type_id::create("apb_reg2bus_txn");
+  apb_reg2bus_txn.pwrite = (rw.kind == UVM_WRITE) ? '1 : '0;
+  apb_reg2bus_txn.paddr = rw.addr;
+  apb_reg2bus_txn.pwdata = rw.data;
+
+   `uvm_info(get_type_name(),$sformatf("reg2bus pwrite = %0d, paddr = %0h, pdata = %0d",apb_reg2bus_txn.pwrite,apb_reg2bus_txn.paddr,apb_reg2bus_txn.pwdata),UVM_MEDIUM)
+  return apb_reg2bus_txn;
+endfunction: reg2bus
+
+
+
+ virtual function void bus2reg(uvm_sequence_item bus_item, ref uvm_reg_bus_op rw);
+
+   apb_seq_item apb_bus2reg_txn;
+   assert($cast(apb_bus2reg_txn,bus_item));
+   rw.kind = (apb_bus2reg_txn.pwrite) ? UVM_WRITE : UVM_READ;
+   rw.addr = apb_bus2reg_txn.paddr;
+   rw.data = (apb_bus2reg_txn.pwrite) ? apb_bus2reg_txn.pwdata : apb_bus2reg_txn.prdata;
+   rw.status = UVM_IS_OK;
+   `uvm_info(get_type_name(),$sformatf("bus2reg pwrite = %0d, paddr = %0h, pdata = %0d, ral_status = %0s",rw.kind.name(), rw.addr, rw.data, rw.status),UVM_LOW)
+
+ endfunction: bus2reg
+
+endclass: ral_adapter
+

@@ -1,0 +1,286 @@
+typedef enum {WRITE,READ,WRITE_READ} wr_rd_t;
+
+class axi_tx extends uvm_sequence_item;
+
+	// properties for all channels
+
+  // write addr channel
+
+  rand wr_rd_t wr_rd;
+  rand bit [31:0] awaddr;
+  rand bit [3:0] awlen;
+  rand bit [2:0] awsize;
+  rand bit [1:0] awburst;
+  rand bit [3:0] awid;
+  rand bit [1:0] awlock;
+  rand bit [3:0] awcache;
+  rand bit [2:0] awprot;
+  logic awready;
+  logic awvalid;
+
+  // hand shaking signals are not part of the transaction
+
+
+  // write data channel
+  rand bit [31:0] wdata[$];
+  rand bit [3:0] wid;
+  rand bit [3:0] wstrb;
+  logic wvalid;
+  logic wready;
+  logic wlast;
+
+  // write resp channel
+  bit [3:0] bid;
+  bit [1:0] bresp;
+  logic bready;
+  logic bvalid;
+
+  // read addr channel
+  rand bit [31:0] araddr;
+  rand bit [3:0] arlen;
+  rand bit [2:0] arsize;
+  rand bit [1:0] arburst;
+  rand bit [3:0] arid;
+  rand bit [1:0] arlock;
+  rand bit [3:0] arcache;
+  rand bit [2:0] arprot;
+logic arvalid;
+logic arready;
+  // hand shaking signals are not part of the transaction
+
+
+
+  // read data channel
+  bit [31:0] rdata[$];
+  bit [3:0] rid;
+  bit [1:0] rresp[$];
+logic rvalid;
+logic rready;
+logic rlast;
+  
+function new(string name= "axi_tx");
+super.new(name);
+endfunction
+
+
+
+`uvm_object_utils_begin(axi_tx)
+
+    `uvm_field_enum(wr_rd_t,wr_rd,UVM_ALL_ON)
+    `uvm_field_int(awready, UVM_ALL_ON)
+    `uvm_field_int(awvalid, UVM_ALL_ON)
+    `uvm_field_int(awburst, UVM_ALL_ON)
+    `uvm_field_int(awsize, UVM_ALL_ON)
+    `uvm_field_int(awlen, UVM_ALL_ON)
+    `uvm_field_int(awaddr, UVM_ALL_ON)
+    `uvm_field_int(awid, UVM_ALL_ON)
+    `uvm_field_int(wready, UVM_ALL_ON)
+    `uvm_field_int(wvalid, UVM_ALL_ON)
+    `uvm_field_int(wlast, UVM_ALL_ON)
+    `uvm_field_int(wstrb, UVM_ALL_ON)
+    `uvm_field_queue_int(wdata, UVM_ALL_ON)
+    `uvm_field_int(bid, UVM_ALL_ON)
+    `uvm_field_int(bresp, UVM_ALL_ON)
+    `uvm_field_int(bvalid, UVM_ALL_ON)
+    `uvm_field_int(bready, UVM_ALL_ON)
+    `uvm_field_int(arready, UVM_ALL_ON)
+    `uvm_field_int(arvalid, UVM_ALL_ON)
+    `uvm_field_int(arburst, UVM_ALL_ON)
+    `uvm_field_int(arsize, UVM_ALL_ON)
+    `uvm_field_int(arlen, UVM_ALL_ON)
+    `uvm_field_int(araddr, UVM_ALL_ON)
+    `uvm_field_int(arid, UVM_ALL_ON)
+    `uvm_field_int(rready, UVM_ALL_ON)
+    `uvm_field_int(rvalid, UVM_ALL_ON)
+    `uvm_field_int(rlast, UVM_ALL_ON)
+    `uvm_field_queue_int(rresp, UVM_ALL_ON)
+    `uvm_field_queue_int(rdata, UVM_ALL_ON)
+    `uvm_field_int(rid, UVM_ALL_ON)
+  `uvm_object_utils_end
+
+// Constraints 
+
+// Write address ID should be equal to Write data ID
+
+// Brust[1:0] - 4 combination  0:fixed,1:incr,2:wrap ,3:reserved
+
+// len[3:0]   - 16 comb    // how many trasfers need for each address
+
+// size[2:0]  - 8 comb     // Each trasfer how many bytes need
+
+
+
+constraint awstrobe_c{
+
+/*	if(awsize==0)
+
+	$countones(wstrb)==1;
+
+	
+
+	if(awsize==1)
+
+	$countones(wstrb)==2;
+
+
+
+	
+
+	if(awsize==2)
+
+	$countones(wstrb)==4;*/
+
+wstrb == (2^(awsize));	
+
+}
+
+
+
+                        
+
+constraint wid_c {
+
+	  awid == wid;
+
+  }
+
+
+
+  constraint burst_c {
+
+ 	  awburst < 3;
+
+	  arburst inside {0,1,2};
+
+  }
+
+
+
+  constraint size_c {
+
+      awsize < 3;
+
+      arsize < 3;
+
+  }
+
+
+
+  constraint data_size_c {
+
+    wdata.size == awlen+1;
+
+  }
+
+
+/*
+  function void print();
+
+    if(wr_rd==WRITE) begin
+
+      $display("awaddr = %h", awaddr);
+
+      $display("awlen= %h", awlen);
+
+      $display("awsize = %h", awsize);
+
+      $display("awburst = %h", awburst);
+
+      $display("awlock = %h", awlock);
+
+      $display("awid = %h", awid);
+
+      $display("awprot = %h", awprot);
+
+      $display("awcache = %h", awcache);
+
+      foreach(wdata[i])
+
+        $display("wdata = %h", wdata[i]);
+
+      $display("wstrb = %h", wstrb);
+
+      $display("wid = %h", wid);
+
+    end
+
+    else if(wr_rd==READ) begin
+
+      $display("araddr = %h", araddr);
+
+      $display("arlen= %h", arlen);
+
+      $display("arsize = %h", arsize);
+
+      $display("arburst = %h", arburst);
+
+      $display("arlock = %h", arlock);
+
+      $display("arid = %h", arid);
+
+      $display("arprot = %h", arprot);
+
+      $display("arcache = %h", arcache);
+
+      // $display("rdata = %p", rdata);
+
+      foreach(rdata[i])
+
+        $display("rdata = %h", rdata[i]);
+
+      $display("rid = %h", rid);
+
+    end
+
+    else if(wr_rd==WRITE_READ) begin
+
+      $display("awaddr = %h", awaddr);
+
+      $display("awlen= %h", awlen);
+
+      $display("awsize = %h", awsize);
+
+      $display("awburst = %h", awburst);
+
+      $display("awlock = %h", awlock);
+
+      $display("awid = %h", awid);
+
+      $display("awprot = %h", awprot);
+
+      $display("awcache = %h", awcache);
+
+      $display("wdata = %p", wdata);
+
+      $display("wstrb = %h", wstrb);
+
+      $display("wid = %h", wid);
+
+      $display("araddr = %h", araddr);
+
+      $display("arlen= %h", arlen);
+
+      $display("arsize = %h", arsize);
+
+      $display("arburst = %h", arburst);
+
+      $display("arlock = %h", arlock);
+
+      $display("arid = %h", arid);
+
+      $display("arprot = %h", arprot);
+
+      $display("arcache = %h", arcache);
+
+      $display("rdata = %p", rdata);
+
+      $display("rid = %h", rid);
+
+    end
+
+  endfunction
+*/
+
+
+
+endclass

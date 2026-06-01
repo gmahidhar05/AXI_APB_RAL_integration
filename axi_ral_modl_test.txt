@@ -1,0 +1,41 @@
+class ral_modl_test extends uvm_test;
+
+`uvm_component_utils(ral_modl_test)
+
+	axi_env env;
+	axi_config axi_cfg;
+	apb_config apb_cfg;
+	
+	axi_reg_seq ral_seq;
+	
+function new(string name= "ral_modl_test",uvm_component parent = null);
+super.new(name,parent);
+endfunction
+
+function void build_phase(uvm_phase phase);
+super.build_phase(phase);
+
+env= axi_env::type_id::create("env",this);
+
+axi_cfg=axi_config::type_id::create("axi_cfg");
+axi_cfg.is_active=UVM_PASSIVE;
+uvm_config_db#(axi_config)::set(null,"","CFG",axi_cfg);
+
+apb_cfg=apb_config::type_id::create("apb_cfg");
+apb_cfg.is_active=UVM_ACTIVE;
+uvm_config_db#(apb_config)::set(null,"","CFG",apb_cfg);
+
+ral_seq=axi_reg_seq::type_id::create("ral_seq");
+
+endfunction
+
+task run_phase(uvm_phase phase);
+super.run_phase(phase);
+phase.raise_objection(this);
+
+ral_seq.start(env.agnt_apb.sqr);
+
+phase.drop_objection(this);
+endtask
+
+endclass

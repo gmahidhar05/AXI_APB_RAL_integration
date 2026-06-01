@@ -1,0 +1,121 @@
+class axi_monitor extends uvm_monitor;
+
+`uvm_component_utils(axi_monitor)
+
+axi_tx tx;
+
+virtual axi_if vif;
+
+function new(string name="axi_monitor",uvm_component parent = null);
+super.new(name,parent);
+tx=new();
+endfunction
+
+function void build_phase(uvm_phase phase);
+super.build_phase(phase);
+if(!uvm_config_db#(virtual axi_if)::get(this,"","vif",vif))
+	$fatal("buld_phase_driver","no vif in build phase driver");
+endfunction
+
+task run_phase(uvm_phase phase);
+super.run_phase(phase);
+$display("entered monitor run phase");
+		
+		//vif=axi_config::vif;
+		while(1)
+		  begin
+
+		  @(posedge vif.aclk);
+		     if(vif.aresetn)
+		      begin
+			if((vif.awvalid && vif.awready) || (vif.wvalid && vif.wready))
+			  begin
+//				$display("entered if write/data in while in mon run task");
+				
+			//		$display("--------------------------------------------wdata in mon before write addr/data condition vif awaddr=%p",vif.awaddr);
+			//		$display("--------------------------------------------wdata in mon before write addr/data condition vif wdata=%p",vif.wdata);
+				while(vif.awvalid && vif.awready)
+				  begin
+					@(posedge vif.aclk)
+//					$display("entered while write addr in mon run task");
+					tx.awaddr=vif.awaddr;
+					tx.awlen=vif.awlen;
+					tx.awsize=vif.awsize;
+					tx.awid=vif.awid;
+					tx.awburst=vif.awburst;
+//					$display("Ended while write addr in mon run task");
+
+				  end
+				//	$display("--------------------------------------------wdata in mon after write addr/data condition tx awaddr=%p",tx.awaddr);
+				//	$display("--------------------------------------------wdata in mon after write addr/data condition tx wdata=%p",tx.wdata);
+				//	$display("--------------------------------------------wdata in mon after write addr/data condition vif awaddr=%p",vif.awaddr);
+				//	$display("--------------------------------------------wdata in mon after write addr/data condition vif wdata=%p",vif.wdata);
+				while(vif.wvalid && vif.wready)
+				  begin
+					@(posedge vif.aclk)
+//					$display("entered while write data in mon run task");
+					for(int i=0;i<vif.arlen;i++)
+					  begin
+//						$display("entered loop in write data mon");
+						tx.wdata.push_back(vif.wdata);
+						tx.wid=vif.wid;
+					  end
+//					  $display("Ended while write data in mon run task");
+				  end
+
+			//		$display("--------------------------------------------wdata in mon after write addr/data condition tx awaddr=%p",tx.awaddr);
+			//		$display("--------------------------------------------wdata in mon after write addr/data condition tx wdata=%p",tx.wdata);
+			//		$display("--------------------------------------------wdata in mon after write addr/data condition vif awaddr=%p",vif.awaddr);
+			//		$display("--------------------------------------------wdata in mon after write addr/data condition vif wdata=%p",vif.wdata);
+			//		$display("333333333333333333333333333333333333333333333333333 wdata in tx handle of mon after write data channel wdata=%p",tx.wdata);
+			//		$display("333333333333333333333333333333333333333333333333333 wdata in interface of mon after write data channel wdata=%p",vif.wdata);
+			//	  $display("data put into cov mailbox");
+
+			//	  $display("data put into scb mailbox");
+
+//				$display("ended if write/data in while in mon run task");
+			end
+
+
+			if((vif.arvalid && vif.arready) || (vif.rvalid && vif.rready))
+			  begin
+//				$display("entered if read/data in while in mon run task");
+				//	$display("--------------------------------------------wdata in mon before read addr/data condition vif araddr=%p",vif.araddr);
+				//	$display("--------------------------------------------wdata in mon before read addr/data condition vif rdata=%p",vif.rdata);
+				while(vif.arvalid && vif.arready)
+				  begin
+					@(posedge vif.aclk)
+			//		$display("entered while read addr in mon run task");
+					tx.araddr=vif.araddr;
+					tx.arlen=vif.arlen;
+					tx.arsize=vif.arsize;
+					tx.arid=vif.arid;
+					tx.arburst=vif.arburst;
+			//		$display("Ended while read addr in mon run task");
+
+				  end
+				while(vif.rvalid && vif.rready)
+				  begin
+					@(posedge vif.aclk)
+			//		$display("entered while read data in mon run task");
+					for(int i=0;i<vif.arlen;i++)
+					  begin
+			//			$display("entered loop in read data mon");
+						tx.rdata.push_front(vif.rdata);
+						tx.rid=vif.rid;
+					  end
+//				//	  $display("Ended while read data in mon run task");
+				  end
+				//	$display("--------------------------------------------wdata in mon after read addr/data condition vif araddr=%p",vif.araddr);
+				//	$display("--------------------------------------------wdata in mon after read addr/data condition tx araddr=%p",tx.araddr);
+				//	$display("--------------------------------------------wdata in mon after read addr/data condition vif rdata=%p",vif.rdata);
+				//	$display("--------------------------------------------wdata in mon after read addr/data condition tx rdata=%p",tx.rdata);
+			  end
+
+				  
+		      end
+
+		      end
+	endtask
+endclass
+

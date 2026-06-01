@@ -1,0 +1,42 @@
+//*******************************************************************************
+
+//  data_in_reg.sv
+
+//*******************************************************************************
+//`include "uvm_macros.svh"
+//import uvm_pkg::*;
+class data_in_reg extends uvm_reg;
+
+
+
+  `uvm_object_utils(data_in_reg)
+
+
+
+   rand uvm_reg_field data_in;
+
+
+
+  function new(string name = "data_in_reg");
+
+    super.new(name,32,UVM_NO_COVERAGE);
+
+  endfunction: new
+
+
+
+  virtual function void build();
+
+
+
+    data_in = uvm_reg_field::type_id::create("data_in");
+
+    data_in.configure(this,32,0,"RW",0,32'h1010_1010,1,1,1);
+
+
+
+  endfunction: build
+
+
+
+endclass: data_in_reg

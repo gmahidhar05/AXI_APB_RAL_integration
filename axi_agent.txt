@@ -1,0 +1,39 @@
+class axi_Agent extends uvm_agent;
+
+
+
+  `uvm_component_utils(axi_Agent)
+
+  axi_sequencer seqr;
+  axi_driver  drv;
+  axi_monitor mon;
+  //axi_config  cfg;
+   axi_config axi_cfg;
+  
+  function new(string name = "axi_Agent", uvm_component parent);
+    super.new(name, parent);
+  endfunction : new
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+
+    if(!uvm_config_db#(axi_config)::get(this,"","CFG",axi_cfg))
+ 	`uvm_fatal("env build_phase axi config","not present");
+
+  if(axi_cfg.is_active==UVM_ACTIVE)
+  begin
+    seqr = axi_sequencer::type_id::create("seqr", this);
+    drv = axi_driver::type_id::create("drv", this);
+    mon = axi_monitor::type_id::create("mon", this);
+    //cfg = axi_config::ype_id::create("cfg",this);
+    end
+
+  endfunction : build_phase
+
+  function void connect_phase(uvm_phase phase);
+  if(axi_cfg.is_active==UVM_ACTIVE)
+  begin
+    drv.seq_item_port.connect(seqr.seq_item_export);
+   end
+  endfunction : connect_phase
+endclass

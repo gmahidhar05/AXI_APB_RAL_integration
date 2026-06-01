@@ -1,0 +1,88 @@
+//*******************************************************************************
+
+//  comp_design.sv
+
+//*******************************************************************************
+`include "uvm_macros.svh"
+import uvm_pkg::*;
+`timescale 1ns/1ns
+
+module comp_design(input pclk, presetn,
+
+	input [31:0] paddr,pwdata,
+
+	input psel,penable,pwrite,
+
+	output reg [31:0] prdata);
+
+ 
+  reg [31:0] control_reg;
+
+  reg [31:0] data_in_reg;
+
+  reg [31:0] data_out_reg;
+
+  //reg [31:0] prdata_temp = 'h0;  //temp reg
+
+ 
+  always@(posedge pclk) begin : reset_reg
+
+    if(!presetn) begin
+
+      control_reg <= 0;
+
+      data_in_reg <= 32'h1010_1010;
+
+      data_out_reg <= 32'h0101_0101;
+
+    end
+
+  end: reset_reg   
+
+  always@(posedge pclk) begin: write_reg
+
+    if(presetn & psel & penable) begin
+
+      if(pwrite) begin
+
+        case(paddr)
+
+          'h0: control_reg <= pwdata;
+
+          'h4: data_in_reg <= pwdata;
+
+          'h8: data_out_reg <= pwdata;
+
+	endcase
+
+      end
+
+    end
+
+  end: write_reg
+
+
+
+  always@(posedge pclk) begin: read_reg
+
+    if(psel & !pwrite & penable)begin
+
+       case(paddr)
+
+	  'h0: prdata <= control_reg;
+
+	  'h4: prdata <= data_in_reg;
+
+	  'h8: prdata <= data_out_reg;
+
+       endcase	 
+
+    end
+
+  end: read_reg
+
+
+
+  
+
+endmodule

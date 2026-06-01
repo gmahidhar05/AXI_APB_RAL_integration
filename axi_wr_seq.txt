@@ -1,0 +1,14 @@
+class axi_wr_Sequence extends uvm_sequence#(axi_tx);
+
+  `uvm_object_utils(axi_wr_Sequence)
+
+
+	//axi_tx tx;
+  function new(string name = "axi_wr_Sequence");
+    super.new(name);
+  endfunction
+
+  task body();
+	`uvm_do_with(req, {req.wr_rd==WRITE;})
+  endtask
+endclass

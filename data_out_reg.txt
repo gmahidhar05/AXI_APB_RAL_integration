@@ -1,0 +1,39 @@
+//*******************************************************************************
+
+//  data_out_reg.sv
+
+//*******************************************************************************
+//`include "uvm_macros.svh"
+//import uvm_pkg::*;
+class data_out_reg extends uvm_reg;
+
+
+
+  `uvm_object_utils(data_out_reg)
+
+
+   rand uvm_reg_field data_out;
+
+  function new(string name = "data_out_reg");
+
+    super.new(name,32,UVM_NO_COVERAGE);
+
+  endfunction: new
+
+
+
+  virtual function void build();
+
+
+
+    data_out = uvm_reg_field::type_id::create("data_out");
+
+    data_out.configure(this,32,0,"RW",0,32'h0101_0101,1,0,1);
+
+
+
+  endfunction: build
+
+
+
+endclass: data_out_reg

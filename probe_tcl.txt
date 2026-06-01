@@ -1,0 +1,9 @@
+puts "Waveform dumping is enabled"
+
+database -open waves -into waves.shm -shm
+
+probe -create -database waves top -all -depth all
+
+run
+
+exit

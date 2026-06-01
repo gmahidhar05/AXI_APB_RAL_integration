@@ -1,0 +1,124 @@
+class apb_drv extends uvm_driver#(apb_seq_item);
+
+  `uvm_component_utils(apb_drv)
+
+
+
+ virtual apb_if vif;
+
+ apb_seq_item tx;
+
+
+
+
+
+  function new(string name="apb_drv",uvm_component parent=null);
+
+    super.new(name,parent);
+
+ endfunction
+
+
+
+function void build_phase(uvm_phase phase);
+
+ super.build_phase(phase);
+
+ tx = apb_seq_item::type_id::create("tx");
+
+   if(!uvm_config_db#(virtual apb_if)::get(this,"","intf",vif))
+   	`uvm_fatal(get_type_name(),"virtual interface not set for APB driver");
+
+ endfunction
+
+
+
+
+
+  task run_phase(uvm_phase phase);
+
+$display("------------- entered apb driver..............");
+
+
+
+ forever 
+
+   begin
+
+
+
+   seq_item_port.get_next_item(tx);
+$display("------------- entered apb driver got seq_item from seq..............");
+
+
+   if(tx.op == rst)
+
+ begin
+$display("------------- entered apb driver rst case..............");
+ vif.presetn = 1'b0;
+ vif.paddr = 'h0;
+ vif.pwdata = 'h0;
+ vif.pwrite = 'b0;
+ vif.psel = 'b0;
+ vif.penable = 'b0;
+
+ @(posedge vif.pclk);
+
+$display("------------- exited apb driver rst case..............");
+ end
+
+     
+
+   //else if(tx.op == writed)
+     else if(tx.pwrite==1)
+ begin
+
+$display("------------- exited apb driver write case..............");
+ vif.psel = 1'b1;
+
+ 
+ @(posedge vif.pclk);
+ vif.penable = 1'b1;
+ vif.paddr = tx.paddr;
+ vif.pwdata = tx.pwdata;
+ vif.presetn = 1'b1;
+ vif.pwrite = 1'b1;
+$display("apb driver pwdata signal vif.pwdata=%d tx.pwdata=%d",vif.pwdata,tx.pwdata);
+ @(posedge vif.pclk)
+ //@(negedge vif.pready);
+
+ vif.penable = 1'b0;
+
+$display("------------- exited apb driver write case..............");
+//`uvm_info(get_type_name(),"apb driver signals pwdata =%0h",vif.pwdata);
+ end
+
+   
+
+   //else if(tx.op == readd)
+     else if(tx.pwrite==0)
+ begin
+$display("------------- entered apb driver got,entered readd case..............");
+
+ vif.psel = 1'b1;
+ vif.paddr = tx.paddr;
+ vif.presetn = 1'b1;
+ vif.pwrite = 1'b0;
+ @(posedge vif.pclk);
+ vif.penable = 1'b1;
+ @(posedge vif.pclk)
+ //@(negedge vif.pready);
+ vif.penable = 1'b0;
+$display("------------- exited apb driver readd case..............");
+ end
+
+ seq_item_port.item_done();
+
+
+
+ end
+ endtask
+
+
+
+endclass

@@ -1,0 +1,179 @@
+class axi_driver extends uvm_driver#(axi_tx);
+
+`uvm_component_utils(axi_driver)
+
+virtual axi_if vif;
+
+function new(string name= "axi_driver",uvm_component parent = null);
+super.new(name,parent);
+endfunction
+
+function void build_phase(uvm_phase phase);
+super.build_phase(phase);
+if(!uvm_config_db#(virtual axi_if)::get(this,"","vif",vif))
+	$fatal("buld_phase_driver","no vif in build phase driver");
+endfunction
+
+
+task run_phase(uvm_phase phase);
+super.run_phase(phase);
+$display("Entered BFM/DRIVER Run task");
+	//	vif = axi_config::vif; // connecting the virtual with physcial interface
+	    forever
+		 begin
+		@(posedge vif.aclk)
+		if(!vif.aresetn)
+		  begin
+			reset_model();
+		  end
+		else
+		  begin
+			seq_item_port.get_next_item(req);
+			drive_dut(req);
+			seq_item_port.item_done();
+			//tx_h.print();
+                 end
+	    end
+$display("Ended BFM/DRIVER run task");
+endtask
+
+task reset_model();
+			vif.awvalid	=	0; 
+			vif.awready =	0;
+			vif.awaddr	=	0;
+			vif.awlen	=	0;
+			vif.awsize	=	0;
+			vif.awburst	=	0;
+			vif.awid	=	0;
+			vif.wvalid 	=	0;	
+			vif.wready 	=	0;
+			vif.wdata 	= 	0;
+			vif.wstrb 	= 	0;
+			vif.wid   	= 	0;
+			vif.wlast   = 	0;
+	endtask
+
+task drive_dut(axi_tx tx);
+		$display("Entered Drive_DUT task");
+	   if(tx.wr_rd == WRITE) 
+	   	begin
+			$display("Entered Driver Write task");
+			write_address(tx);
+			write_data(tx);
+			$display("Ended Drive Write task");
+	   	end 
+	   else if(tx.wr_rd == READ) 
+	   	begin
+			$display("Ended Drive Read task");
+			read_address(tx);
+    			read_data(tx);
+    			$display("Ended Drive Read task");
+		end
+	else if(tx.wr_rd == WRITE_READ)
+		begin
+			$display("Entered Drive WRITE_Read task");
+			write_address(tx);
+			write_data(tx);
+			read_address(tx);
+    			read_data(tx);
+    			$display("Ended Drive WRITE_Read task");
+		end
+		$display("Ended Drive_DUT task");
+	endtask
+
+task write_address(axi_tx tx);
+		$display("Entered WriteAddress_Channel task");
+		vif.awvalid	<=	1'b1;
+		vif.awaddr	<=	tx.awaddr;
+		vif.awlen	<=	tx.awlen;
+		vif.awsize	<=	tx.awsize;
+		vif.awburst	<=	tx.awburst;
+		vif.awid	<=	tx.awid;
+		@(posedge vif.aclk);
+			while(!vif.awready) begin
+				@(posedge vif.aclk);
+				$display("--------------vif.awready = %0d",vif.awready);
+			end
+			while(vif.awready) begin
+				vif.awvalid<=1'b1;
+				@(posedge vif.aclk);
+				$display("--------------vif.awready = %0d",vif.awready);
+			end
+		vif.awvalid<=1'b0;
+		$display("Ended WriteAddress_Channel task");
+	endtask
+
+
+
+	task write_data(axi_tx tx);
+	   for(int i = 0; i <= tx.awlen; i++) begin
+		vif.wvalid <= 1'b1;
+		vif.wdata <= tx.wdata.pop_back();
+		vif.wstrb <= tx.wstrb;
+		vif.wid   <= tx.wid;
+		if(i == tx.awlen)
+			vif.wlast <= 1'b1;
+		@(posedge vif.aclk);
+			while(!vif.wready) begin
+				@(posedge vif.aclk);
+				$display("vif.awready = %0d",vif.awready);
+			end
+	   end
+		@(negedge vif.aclk);
+			vif.wvalid <= 1'b0;
+			vif.wlast <= 1'b0;
+	endtask
+
+task read_address(axi_tx tx);
+  		@(posedge vif.aclk)
+  		$display("entered read address task");
+   			vif.arvalid = 1'b1;
+   			vif.araddr=tx.araddr;
+   			vif.arid=tx.arid;
+   			vif.arlen=tx.arlen;
+   			vif.arsize=tx.arsize;
+   			vif.arburst=tx.arburst;
+
+		   @(posedge vif.aclk) 
+
+         	while(!vif.arready) 
+			begin
+          		 @(posedge vif.aclk);
+           			$display("vif.awready = %0d",vif.arready);
+         end
+         	while (vif.arready)
+	 		begin
+         			vif.arvalid<=1'b1;
+         			@(posedge vif.aclk)
+         			vif.arvalid <= 1'b0;
+         end
+  			$display("ended read address task");
+   endtask
+
+task read_data(axi_tx tx);
+		// @(posedge vif.aclk)
+  		$display("entered read data task");
+ 		vif.rready=1'b1;
+  			
+		while(vif.rvalid==1'b1)
+   		  begin
+		    @(posedge vif.aclk)    					
+	
+			for(int i=0;i<vif.arlen;i++)
+        			  begin
+      					$display("rvalid is high");
+      					vif.rready=1'b1;
+				while(vif.rlast)
+       				begin
+          				@(posedge vif.aclk)
+          				vif.rready=1'b0;
+        end
+      end
+    end
+
+	    vif.rready=1'b0;
+  $display("ended read data task");
+ endtask
+
+
+endclass

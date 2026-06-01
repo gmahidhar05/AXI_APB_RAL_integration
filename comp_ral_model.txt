@@ -1,0 +1,44 @@
+//******************************************************************************************
+
+//comp_ral_model.sv
+
+//******************************************************************************************
+//`include "uvm_macros.svh"
+//import uvm_pkg::*;
+class comp_ral_model extends uvm_reg_block;
+
+
+
+`uvm_object_utils(comp_ral_model)
+
+rand comp_ral_block mod_regmodel;
+
+uvm_reg_map bus_map;
+
+
+
+function new(string name = "comp_ral_model");
+
+super.new(name);
+
+endfunction: new
+
+
+
+virtual function void build();
+
+  default_map = create_map("bus_map", 'h0, 4, UVM_LITTLE_ENDIAN,0);
+
+  mod_regmodel = comp_ral_block::type_id::create("mod_regmodel");
+
+  mod_regmodel.configure(this);
+
+  mod_regmodel.build();
+
+  default_map.add_submap(this.mod_regmodel.default_map,0);
+
+endfunction: build
+
+
+
+endclass: comp_ral_model

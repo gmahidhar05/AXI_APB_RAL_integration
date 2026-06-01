@@ -1,0 +1,32 @@
+class axi_reg_seq extends uvm_sequence#(apb_seq_item);
+
+`uvm_object_utils(axi_reg_seq)
+
+int addr;
+
+comp_ral_model ral_modl_seq;
+uvm_status_e status;
+uvm_reg_data_t read_data;
+
+function new(string name= "axi_reg_seq");
+super.new(name);
+endfunction
+
+
+task body();
+if(!uvm_config_db#(comp_ral_model)::get(uvm_root::get(),"","ral_modl_h",ral_modl_seq))
+	`uvm_fatal(get_type_name(),"reg_model_is not set");
+
+//`uvm_do_with(req, {req.pwrite==1;req.op==1;})
+ral_modl_seq.mod_regmodel.cntrl_reg_inst.write(status,32'h1234_1234);
+
+//ral_modl_seq.mod_regmodel.cntrl_reg_inst.read(status,read_data);
+
+ral_modl_seq.mod_regmodel.data_in_reg_inst.write(status,32'h0000_1111);
+//ral_modl_seq.mod_regmodel.data_in_reg_inst.read(status,read_data);
+
+ral_modl_seq.mod_regmodel.data_out_reg_inst.write(status,32'h1111_0100);
+//ral_modl_seq.mod_regmodel.data_out_reg_inst.read(status,read_data);
+endtask
+
+endclass

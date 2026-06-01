@@ -1,0 +1,51 @@
+`include "uvm_macros.svh"
+import uvm_pkg::*;
+
+`include "ctrl_reg.sv"
+`include "data_in_reg.sv"
+`include "data_out_reg.sv"
+`include "comp_design.sv"
+`include "comp_ral_block.sv"
+`include "comp_ral_model.sv"
+
+
+`include "apb_intf.sv"
+`include "apb_seq_item.sv"
+`include "apb_seqr.sv"
+`include "apb_config.sv"
+`include "apb_driver.sv"
+`include "apb_mon.sv"
+`include "apb_agent.sv"
+`include "apb_seq.sv"
+
+`include "axi_slave.sv"
+`include "axi_interface.sv"
+`include "axi_seq_item.sv"
+`include "axi_wr_seq.sv"
+`include "axi_rd_seq.sv"
+`include "axi_wr_rd_seq.sv"
+
+///
+`include "axi_reg_seq.sv"
+///
+
+`include "axi_sequencer.sv"
+`include "axi_driver.sv"
+//`include "axi_config.sv"
+`include "axi_monitor.sv"
+//`include "axi_coverage.sv"
+`include "axi_config.sv"
+`include "axi_agent.sv"
+//`include "axi_scoreboard.sv"
+
+///
+`include "ral_adapter.sv"
+///
+`include "axi_env.sv"
+`include "axi_test.sv"
+`include "axi_ral_modl_test.sv"
+`include "apb_test.sv"
+`include "axi_top.sv"
+
+
+
